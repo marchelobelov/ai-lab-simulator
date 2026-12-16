@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101624">
+<title>AI-Lab Simulator · 0.2</title>
+<style>:root {
+  color-scheme: dark;
+  --bg: #0e1420;
+  --side: #111a28;
+  --panel: #151f2f;
+  --panel-dark: #121b29;
+  --edge: #263449;
+  --edge-light: #32455b;
+  --text: #edf2f8;
+  --muted: #9baac0;
+  --dim: #8294ad;
+  --mint: #78e1be;
+  --mint-dark: #0d392f;
+  --warm: #efbd77;
+  --red: #f698a2;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-synthesis: none;
+  line-height: 1.45;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 310px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .48; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--mint); outline-offset: 3px;
+}
+h1,h2,h3,p { margin: 0; }
+h1 { font-size: clamp(29px,3vw,39px); font-weight: 720; line-height: 1.12; letter-spacing: -.038em; }
+h2 { font-size: 16px; font-weight: 680; letter-spacing: -.012em; }
+h3 { font-size: 14px; font-weight: 680; }
+small { font-size: 12px; }
+#app { display: grid; grid-template-columns: 220px minmax(0,1fr); min-height: 100vh; }
+.sidebar { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 27px 15px 19px; background: var(--side); border-right: 1px solid var(--edge); }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 7px; }
+.brand strong { display: block; font-size: 15px; letter-spacing: -.025em; white-space: nowrap; }
+.brand strong span { color: #b6c8d8; font-weight: 500; }
+.brand small { color: var(--dim); font: 9px var(--mono); letter-spacing: .13em; }
+.brandmark { display: grid; grid-template-columns: repeat(2, 6px); grid-template-rows: repeat(2, 6px); gap: 3px; place-content: center; width: 35px; height: 35px; flex: none; border: 1px solid #356053; border-radius: 9px; background: #193832; }
+.brandmark i { background: var(--mint); border-radius: 1px; }
+.brandmark i:nth-child(2) { opacity: .46; }
+.brandmark i:nth-child(3) { opacity: .74; }
+.side-company { display: flex; align-items: center; gap: 10px; padding: 11px 9px; margin: 34px 0 22px; border: 1px solid var(--edge); border-radius: 8px; background: #172332; }
+.side-company strong, .side-company small { display: block; }
+.side-company strong { font-size: 13px; }
+.side-company small { color: var(--muted); font-size: 10px; margin-top: 2px; }
+.company-icon { width: 32px; height: 32px; flex: none; display: grid; place-items: center; background: #263949; color: #bce3d6; border-radius: 6px; font: 18px var(--mono); }
+nav { display: grid; gap: 4px; }
+.nav-button { border: 1px solid transparent; background: transparent; color: #adbacd; border-radius: 7px; padding: 10px 11px; display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 580; font-size: 13px; }
+.nav-button:hover { background: #19273a; color: var(--text); }
+.nav-button.active { background: #1b3235; color: #a4f0d7; border-color: #2b504d; }
+.nav-icon { color: inherit; font: 17px/1 var(--mono); min-width: 16px; text-align: center; }
+.sidebar-foot { margin-top: auto; border-top: 1px solid var(--edge); padding: 16px 5px 0; display: grid; gap: 13px; justify-items: start; font-size: 11px; color: var(--dim); }
+.status-dot { display: inline-block; flex: none; vertical-align: 1px; margin-right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px #78e1be48; }
+.workspace { min-width: 0; }
+.topbar { min-height: 72px; padding: 13px clamp(16px,3vw,36px); border-bottom: 1px solid var(--edge); background: #101927; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.breadcrumbs { color: var(--muted); font-size: 12px; }
+.breadcrumbs span { margin: 0 7px; color: #60738b; }
+.breadcrumbs b { color: var(--text); font-weight: 560; }
+.top-actions { display: flex; align-items: center; gap: 19px; }
+.month { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.month>span { font: 10px var(--mono); letter-spacing: .08em; color: var(--muted); }
+.month strong { font: 600 14px var(--mono); }
+.month small { color: var(--dim); font-size: 12px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 8px 13px; border-radius: 7px; border: 1px solid var(--edge-light); font-size: 12px; font-weight: 670; min-height: 37px; white-space: nowrap; color: var(--text); background: #1b293d; }
+.button:not(:disabled):hover { background: #283c53; }
+.button.primary { color: #102b27; background: #8de5c8; border-color: #9cebd1; }
+.button.primary:not(:disabled):hover { background: #aff2dc; }
+.button.primary>span { font-size: 16px; line-height: 1; }
+.link-button { color: var(--muted); background: none; border: 0; font-size: 11px; padding: 3px 0; text-align: left; }
+.link-button:hover { color: var(--mint); }
+main { max-width: 1520px; margin: 0 auto; padding: 27px clamp(16px,3vw,36px) 36px; }
+.page-head { margin-bottom: 22px; }
+.page-head p { color: var(--muted); margin-top: 7px; font-size: 14px; }
+.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; min-width: 0; }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; margin-bottom: 15px; }
+.metric { min-height: 105px; padding: 13px 15px; }
+.metric-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; }
+.metric-top i { font: 13px var(--mono); color: #8edbc3; }
+.metric strong { font: 650 clamp(20px,2.1vw,30px)/1.2 var(--mono); letter-spacing: -.065em; margin: 8px 0 3px; display: block; white-space: nowrap; }
+.metric small { display: block; font-size: 10px; color: var(--muted); }
+.columns { display:grid; grid-template-columns: minmax(0,1fr) minmax(240px,277px); gap: 15px; align-items: start; }
+.stack { min-width: 0; display: grid; gap: 15px; }
+.panel-head { padding: 15px 16px 13px; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.panel-head p, .mini-panel p { color: var(--muted); margin-top: 3px; font-size: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 4px 8px; border: 1px solid #2b524e; border-radius: 5px; background: #1a3335; color: #a4efd5; white-space: nowrap; font-size: 10px; }
+.chip .status-dot { margin: 0; }
+.scene { aspect-ratio: 590 / 302; overflow: hidden; background: #131e2d; border-block: 1px solid var(--edge); }
+.scene canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.campus-foot { display: flex; flex-wrap: wrap; gap: 6px 19px; padding: 10px 16px; color: var(--muted); font-size: 11px; }
+.campus-foot i { display: inline-block; width: 7px; height: 7px; background: #82a6bf; border-radius: 2px; margin-right: 3px; }
+.campus-foot span+span i { background: #73cfb5; }
+.finance .panel-head { border-bottom: 1px solid var(--edge); }
+.panel-glyph { color: var(--mint); border: 1px solid #33564b; background: #1b3535; border-radius: 6px; display: grid; place-items: center; width: 28px; height: 28px; }
+.ledger { padding: 0 14px 9px; }
+.ledger-heading { color: var(--dim); font: 10px var(--mono); letter-spacing: .05em; text-transform: uppercase; margin: 13px 0 5px; }
+.data-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; padding: 4px 0; min-width: 0; color: var(--muted); font-size: 12px; }
+.data-row strong { text-align: right; color: var(--text); font-size: 12px; font-weight: 600; }
+.ledger .data-row strong { font-family: var(--mono); white-space: nowrap; }
+.ledger-total { border-block: 1px solid var(--edge); margin: 9px 0 5px; padding: 5px 0; }
+.ledger-total .data-row { color: var(--text); font-weight: 700; }
+.good { color: var(--mint) !important; }
+.bad { color: var(--red) !important; }
+.warm-text { color: var(--warm) !important; }
+.footnote { color: var(--dim); font-size: 11px; padding-block: 4px; }
+.finance .footnote { border-top: 1px solid var(--edge); padding: 11px 14px; margin-top: 2px; }
+.report-button { display: flex; justify-content: space-between; margin: 1px 14px 13px; width: calc(100% - 28px); }
+.overview-bottom { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
+.mini-panel { padding: 0 14px 12px; }
+.mini-panel .panel-head { padding: 12px 0; }
+.mini-panel .panel-head .link-button { white-space: nowrap; }
+.mini-panel .panel-head p { margin: 0 0 2px; font-size: 10px; }
+.score-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.score-label { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; color: var(--muted); font-size: 11px; }
+.score-label strong { color: var(--text); font: 12px var(--mono); }
+.track { overflow: hidden; background: #283a4e; height: 5px; margin-top: 5px; border-radius: 3px; }
+.track i { display: block; height: 100%; border-radius: 3px; background: #71caaf; }
+.warning-track i { background: var(--warm); }
+.section-panel .panel-head { border-bottom: 1px solid var(--edge); }
+.section-body { padding: 15px 16px; }
+.section-body > h3 { margin-bottom: 12px; }
+.section-body .data-row { padding-block: 6px; }
+.current-model { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.current-model span { color: var(--muted); font-size: 11px; }
+.current-model .model-icon { display: grid; place-items: center; width: 41px; height: 41px; background: #1e3a3b; color: var(--mint); border-radius: 7px; font-size: 22px; }
+.form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; align-items: end; }
+.field { min-width: 0; display: grid; gap: 5px; }
+.field >span, .check { font-size: 12px; color: var(--muted); }
+.field>div { display: flex; align-items: center; min-width: 0; border: 1px solid var(--edge-light); min-height: 39px; border-radius: 6px; background: #101a29; }
+.field b { padding: 0 8px; color: var(--dim); font-size: 11px; pointer-events: none; }
+.field input, .field select { min-width: 0; width: 100%; padding: 8px 9px; background: transparent; border: 0; color: var(--text); font-size: 13px; }
+.field select option { background: var(--panel); color: var(--text); }
+.check { display: flex; align-items: center; gap: 7px; min-height: 39px; }
+.check input { accent-color: var(--mint); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 16px; }
+.actions span { font-size: 12px; color: var(--muted); }
+.separated { margin-top: 14px; }
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+th,td { padding: 10px 14px; border-bottom: 1px solid var(--edge); }
+th { font-weight: 560; white-space: nowrap; }
+thead th { color: var(--muted); font-size: 11px; }
+td { font-family: var(--mono); white-space: nowrap; }
+tbody tr:last-child>* { border-bottom: 0; }
+tr.highlight { color: var(--mint); background: #203239; }
+.store-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 13px 16px; }
+.store-row+.store-row { border-top: 1px solid var(--edge); }
+.store-row p { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.small-tag { color: var(--mint); padding-inline: 5px; font: 12px var(--mono); }
+.event-card, .end-card { border-color: #5b4938; margin-bottom: 15px; background: #201f28; }
+.event-card h2 { margin-top: 7px; }
+.chip.warm { background: #392d27; color: var(--warm); border-color: #6a5035; }
+.event-options { padding: 0 15px 13px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.event-option { text-align: left; border: 1px solid #584940; border-radius: 7px; padding: 9px; color: var(--text); background: #2a2630; }
+.event-option:hover:not(:disabled) { border-color: var(--warm); }
+.event-option strong, .event-option span { display: block; font-size: 12px; }
+.event-option span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+.end-card { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 15px; }
+.end-card p { color: var(--muted); font-size: 12px; margin-top: 3px; }
+dialog { width: min(94vw,560px); max-height: 88vh; overflow: auto; padding: 0; border-radius: 11px; border: 1px solid var(--edge-light); color: var(--text); background: var(--panel); box-shadow: 0 20px 90px #0009; }
+dialog::backdrop { background: #080e19b8; }
+.dialog-title { padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--edge); }
+.dialog-title h2 { font-size: 18px; }
+.dialog-body { padding: 12px 15px 15px; }
+.dialog-body h3 { margin-top: 14px; }
+.dialog-body>.ledger { padding: 0; }
+.icon-button { border: 1px solid var(--edge-light); border-radius: 6px; background: var(--panel-dark); color: var(--muted); width: 30px; height: 30px; font-size: 20px; line-height: 1; }
+.notes { font-size: 12px; color: var(--muted); padding-left: 18px; margin: 6px 0; }
+.notes li+li { margin-top: 4px; }
+details { border-top: 1px solid var(--edge); padding-block: 8px; margin-top: 7px; font-size: 12px; }
+summary { color: var(--mint); cursor: pointer; }
+.toast { z-index: 5; position: fixed; bottom: 20px; right: 20px; max-width: calc(100% - 40px); border: 1px solid #426454; padding: 10px 14px; background: #203932; color: #c0f1df; font-size: 13px; border-radius: 7px; box-shadow: 0 8px 30px #0006; }
+@media (min-width: 1350px) {
+  #app { grid-template-columns: 230px minmax(0,1fr); }
+  .columns { grid-template-columns: minmax(0,1fr) minmax(272px,304px); }
+}
+@media (max-width: 1050px) {
+  #app { grid-template-columns: 178px minmax(0,1fr); }
+  .sidebar { padding-inline: 10px; }
+  .brand { gap: 7px; }
+  .brand strong { font-size: 13px; }
+  .columns { grid-template-columns: minmax(0,1fr) 225px; }
+  .metrics { gap: 8px; }
+  .metric { padding-inline: 11px; }
+  .score-grid { gap: 6px; }
+  .mini-panel .panel-head { flex-wrap: wrap; }
+}
+@media (max-width: 850px) {
+  .columns { grid-template-columns: minmax(0,1fr); }
+  .finance { max-width: none; }
+}
+@media (max-width: 670px) {
+  #app { display: block; }
+  .sidebar { position: static; height: auto; padding: 12px 12px 8px; border-right: 0; border-bottom: 1px solid var(--edge); }
+  .brand { padding: 0; }
+  .brandmark { width: 30px; height: 30px; }
+  .side-company { display: none; }
+  .sidebar-foot { position: absolute; top: 14px; right: 13px; border: none; padding: 0; }
+  .sidebar-foot span { display: none; }
+  nav { display: flex; overflow: auto; margin: 10px -2px 0; }
+  .nav-button { white-space: nowrap; font-size: 11px; padding: 7px; gap: 4px; }
+  .nav-icon { font-size: 13px; min-width: 12px; }
+  .topbar { min-height: 57px; padding: 9px 12px; gap: 5px; }
+  .breadcrumbs { font-size: 10px; }
+  .breadcrumbs span { margin-inline: 1px; }
+  .top-actions { gap: 8px; }
+  .month { gap: 4px; }
+  .month>span { font-size: 8px; }
+  .month strong { font-size: 11px; }
+  .month small { font-size: 10px; }
+  .top-actions .button { min-height: 33px; font-size: 11px; padding: 5px 7px; }
+  main { padding: 17px 12px 24px; }
+  .page-head { margin-bottom: 14px; }
+  .page-head p { font-size: 12px; }
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metric { min-height: 85px; }
+  .metric strong { margin-top: 5px; }
+}
+@media (max-width: 390px) {
+  .overview-bottom,.event-options,.form-grid { grid-template-columns: minmax(0,1fr); }
+  .breadcrumbs { display: none; }
+  .top-actions { width: 100%; justify-content: space-between; }
+  .store-row { flex-wrap: wrap; }
+}
+.onboarding {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:12px 15px;
+  margin-bottom:15px;
+  border-color:#31544e;
+  background:#182d32;
+}
+.onboarding p { color:var(--muted); font-size:12px; margin-top:3px; }
+.onboarding > div:last-child { display:flex; align-items:center; gap:11px; }
+.security-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.project-status { padding:9px 16px; background:#1b3337; color:var(--mint); font-size:12px; }
+.pricing-tip {
+  margin-top:13px;
+  border-top:1px solid var(--edge);
+  padding-top:11px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  color:var(--mint);
+  font-size:12px;
+}
+.end-summary { padding:14px; border:1px solid #33564c; background:#162b31; border-radius:8px; margin-bottom:10px; }
+.end-summary h3 { margin:8px 0; font-size:20px; letter-spacing:-.02em; }
+.end-charts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:8px; }
+.end-charts > div { background:#12212d; padding:8px; border-radius:6px; min-width:0; }
+.end-charts strong,.end-charts span { display:block; font-size:11px; }
+.end-charts strong { color:var(--mint); font:600 14px var(--mono); }
+.end-charts span { color:var(--muted); margin-top:2px; }
+.spark { height:32px; display:flex; gap:1px; align-items:end; margin-top:5px; }
+.spark i { min-width:1px; flex:1; background:#64b7a3; border-radius:1px 1px 0 0; }
+@media (max-width:590px) { .security-options { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>AI-Lab<span> Simulator</span></strong><small>ПРОЕКТ МЕЧТЫ</small></div></div>
+    <div class="side-company"><span class="company-icon">A</span><div><strong>Atlas Labs</strong><small id="stage-label">Независимая студия</small></div></div>
+    <nav id="nav" aria-label="Разделы игры"></nav>
+    <div class="sidebar-foot"><span><i class="status-dot"></i> Прогресс сохраняется</span><button type="button" class="link-button" data-action="restart">↺ &nbsp;Новая партия</button></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div id="breadcrumbs" class="breadcrumbs">Atlas Labs <span>/</span> <b>Обзор</b></div><div class="top-actions" id="top-actions"></div></header>
+    <main id="main"></main>
+  </div>
+</div>
+<dialog id="dialog" aria-labelledby="modal-title"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+const GAME = (() => {
+  const MONTHS = 24;
+  const teams = {
+    research: { name:'Исследования', cost:2400, hire:3800, max:5 },
+    marketing:{ name:'Маркетинг', cost:1800, hire:2800, max:4 },
+    safety:{ name:'Безопасность', cost:2100, hire:3200, max:4 }
+  };
+  const assets = {
+    servers:{name:'Серверная стойка', cost:11500, upkeep:900, step:850, max:8},
+    power:{name:'Энергомодуль', cost:6500, upkeep:350, step:900, max:8},
+    cooling:{name:'Контур охлаждения', cost:7500, upkeep:400, step:900, max:8}
+  };
+  const firms = [
+    {name:'Meridian AI', scores:[45,48,42], volume:1480, releases:[3,7,11,15,19,23]},
+    {name:'Helix Systems', scores:[37,39,42], volume:1120, releases:[4,8,12,16,20,24]}
+  ];
+  const scale=160;
+  const modes={
+    fast:{name:'Экономный', load:.76, demand:.90, risk:-6},
+    standard:{name:'Сбалансированный', load:1, demand:1, risk:0},
+    deep:{name:'Глубокий', load:1.32, demand:1.24, risk:8}
+  };
+  const projects={
+    batching:{name:'Пакетный инференс', cost:14500, months:2, month:6, load:250, detail:'Текущая и архивная модели используют на 18% меньше вычислений.'},
+    cache:{name:'Кэш контекста', cost:28500, months:3, month:10, load:420, need:'batching', detail:'Ещё 18% экономии вычислений в чате.'},
+    compression:{name:'Квантизация архива', cost:19500, months:2, month:10, load:350, need:'batching', detail:'Архив использует на 28% меньше вычислений. Платный аудит тоже становится дешевле в обслуживании.'},
+    campus:{name:'Второй вычислительный модуль', cost:52000, months:3, month:14, load:650, need:'cache', detail:'Открывает ещё 4 улучшения серверов, питания и охлаждения. Подключение добавляет 900 тыс. единиц мощности.'},
+    math:{name:'Группа математики', cost:22500, months:2, month:9, load:300, detail:'Исследования быстрее на 100 ед. за месяц, улучшение модели сильнее на задачах логики.'},
+    data:{name:'Группа данных', cost:27000, months:3, month:12, load:420, need:'math', detail:'Улучшает прирост по коду и надёжности и снижает рост риска на 4 п. за месяц.'},
+    isolation:{name:'Изоляция инструментов', cost:25500, months:2, month:11, load:350, detail:'Снижает рост риска на 7 п. и позволяет агентам безопасно расти.'}
+  };
+  const products={
+    agents:{name:'Агентские сервисы', cost:18000, month:10, score:70, detail:'Продаёт выполнение задач. Требует больше вычислений, чем чат, и повышает нагрузку на защиту.'},
+    audits:{name:'Аудит моделей', cost:18500, month:12, team:2, detail:'Коммерческий аудит ИИ-систем. Создаёт спрос на вычисления и повышает готовность к кризисам.'}
+  };
+  const responses=[
+    {name:'Временно ограничить режим', detail:'2 месяца экономного режима · доверие +2 · риск −44', cost:0},
+    {name:'Выделить мощности на защиту', detail:'− ₡19 000 · часть мощности на защиту 3 месяца · риск −61', cost:19000},
+    {name:'Оставить всё как есть', detail:'Инцидент · доверие −17 · риск −32', cost:0}
+  ];
+  const events = [
+    {month:5, name:'Инцидент в каталоге моделей', body:'После работы с вашей моделью сторонний каталог обнаружил нарушение правил доступа. Партнёры ждут реакции.', options:[
+      {label:'Приостановить интеграцию и расследовать', detail:'− ₡4 000 · доверие +10 · спрос −12% в этом месяце', cost:4000, trust:10, reach:.88},
+      {label:'Ограничиться сообщением партнёрам', detail:'₡0 · доверие −12', cost:0, trust:-12}
+    ]},
+    {month:10, name:'Спрос из нового региона', body:'В регионе, где сервис официально недоступен, быстро растёт число запросов. Понадобится локальная поддержка.', options:[
+      {label:'Открыть пилот в регионе', detail:'− ₡6 500 · спрос +9% до конца партии', cost:6500, market:.09},
+      {label:'Отложить запуск и обновить правила доступа', detail:'₡0 · доверие +5', cost:0, trust:5}
+    ]},
+    {month:15, name:'Ограничение поставок чипов', body:'Основной поставщик заморозил новые отгрузки. Альтернативный поставщик готов исполнить контракт с доплатой.', options:[
+      {label:'Заключить контракт с новым поставщиком', detail:'− ₡8 000 · прежние цены на стойки', cost:8000},
+      {label:'Перейти на закупку малыми партиями', detail:'₡0 · новые стойки на 35% дороже', cost:0, chips:1.35}
+    ]}
+  ];
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const sum = xs => xs.reduce((a,b)=>a+b,0);
+  const mean = xs => sum(xs)/xs.length;
+  const create = () => ({
+    month:1, cash:65000, stage:'playing', operation:[], report:null, history:[],
+    price:12, subscription:false, subPrice:16, rent:1, ad:0, safetyBudget:0,
+    teams:{research:0,marketing:0,safety:0}, assets:{servers:0,power:0,cooling:0},
+    active:{name:'Atlas 01',scores:[38,42,34]}, lab:null, ready:null, serial:1,
+    legacy:null, inference:'standard', retain:true, agents:false, audits:false, paused:{}, projects:{}, engineering:null,
+    risk:0, alert:null, restrictions:0, mitigation:0, incidents:0, tutorial:true,
+    trust:68, brand:9, authority:0, rules:0, delegation:0, aiLog:[], released:0,
+    events:{}, region:0, chipFactor:1, reach:1
+  });
+  const upcoming = s => events.find(e => e.month === s.month && !Object.hasOwn(s.events,e.month));
+  const done = (s,k) => Boolean(s.projects[k]);
+  const limit = (s,k) => assets[k].max+(done(s,'campus')?4:0);
+  const capacity = s => {
+    const module=done(s,'campus')?900:0;
+    const supply = {
+      servers:450+s.rent*650+s.assets.servers*assets.servers.step+module,
+      power:1100+s.rent*650+s.assets.power*assets.power.step+module,
+      cooling:1100+s.rent*650+s.assets.cooling*assets.cooling.step+module
+    };
+    return {...supply,total:Math.min(...Object.values(supply))};
+  };
+  const mitigation = s => 4*Math.sqrt(s.teams.safety)+Math.sqrt(s.safetyBudget/1000)*2+
+    (done(s,'isolation')?7:0)+(done(s,'data')?4:0)+(activeProduct(s,'audits')?3:0)+(s.mitigation?8:0);
+  const activeProduct=(s,k)=>s[k]&&!s.paused?.[k];
+  function riskChange(s, inference){
+    return Math.round(clamp((mean(s.active.scores)-43)*.23 + Math.max(0,s.month-8)*.83
+      + (s.legacy&&s.retain?2:0)+(activeProduct(s,'agents')?8:0)+inference.risk-mitigation(s),-15,35));
+  }
+  function projectReady(s,k){
+    const p=projects[k];
+    return p&&s.month>=p.month&&(!p.need||done(s,p.need))&&!done(s,k)&&!s.engineering&&s.cash>=p.cost;
+  }
+  function productReady(s,k){
+    const p=products[k];
+    return p&&s.month>=p.month&&(!p.score||mean(s.active.scores)>=p.score)&&(!p.team||s.teams.safety>=p.team);
+  }
+  function startEngineering(s,k){
+    if(!projectReady(s,k)||!pay(s,'Проект · '+projects[k].name,projects[k].cost))return false;
+    s.engineering={id:k,remaining:projects[k].months*projects[k].load};
+    return true;
+  }
+  function launchProduct(s,k){
+    if(!productReady(s,k)||s[k]||!pay(s,products[k].name,products[k].cost))return false;
+    s[k]=true;
+    return true;
+  }
+  function securityResponse(s,index){
+    const r=responses[index];
+    if(!s.alert||!r||!pay(s,r.name,r.cost))return false;
+    s.alert=null;
+    if(index===0){
+      s.restrictions=2;
+      s.trust=clamp(s.trust+2,0,100);
+      s.risk=Math.max(0,s.risk-44);
+    }else if(index===1){
+      s.mitigation=3;
+      s.risk=Math.max(0,s.risk-61);
+    }else{
+      s.incidents++;
+      s.trust=clamp(s.trust-17,0,100);
+      s.risk=Math.max(0,s.risk-32);
+    }
+    s.securityNote=r.name;
+    return true;
+  }
+  const rivals = month => firms.map(f => {
+    const releases = f.releases.filter(m => m <= month).length;
+    return {name:f.name, scores:f.scores.map((n,i)=>n+releases*(i===0?11:i===1?10:9)), volume:Math.round(f.volume*(1+(month-1)*.025+releases*.11)), release:f.releases.includes(month)};
+  });
+  const oversight = s => s.rules*2+s.teams.safety+(s.safetyBudget>=2000?1:0);
+  const reserves = s => {
+    const infra = capacity(s);
+    const engineering = s.engineering ? Math.min(projects[s.engineering.id].load,Math.floor(infra.total*.24)) : 0;
+    const protectedLoad = s.mitigation ? Math.round(infra.total*.09) : 0;
+    return {infra,engineering,protectedLoad,trainLimit:Math.floor((infra.total-engineering-protectedLoad)*.80)};
+  };
+  const planned = (s, price=s.price) => {
+    const {infra,engineering,protectedLoad,trainLimit}=reserves(s);
+    const training = s.lab ? Math.min(s.lab.compute,trainLimit) : 0;
+    const available = infra.total-training-engineering-protectedLoad;
+    let budget = available;
+    const inference=modes[s.restrictions?'fast':s.inference];
+    const others = rivals(s.month);
+    const relative = mean(s.active.scores)-mean(others.flatMap(o=>o.scores));
+    const demand = Math.max(100, Math.round((1450+s.month*65)*(1+s.region)*s.reach*inference.demand*
+      Math.exp(relative/80 + (s.brand-9)/130 + (s.trust-68)/95 - (price-12)/17)));
+    const efficiencyFactor=(done(s,'batching')?.82:1)*(done(s,'cache')?.82:1);
+    const modernCost=efficiencyFactor*inference.load*(1+Math.max(0,mean(s.active.scores)-55)/180);
+    const legacyCost=.56*efficiencyFactor*(done(s,'compression')?.72:1);
+    const allocate=(wanted,cost,ceiling=budget)=>{
+      const got=Math.min(wanted,Math.floor(Math.max(0,Math.min(budget,ceiling))/cost));
+      budget-=got*cost;
+      return got;
+    };
+    const agentDemand=activeProduct(s,'agents')?Math.round(demand*.23):0;
+    const auditDemand=activeProduct(s,'audits')?Math.round(155+s.month*12+s.teams.safety*28):0;
+    const agents=allocate(agentDemand,2.7*modernCost,available*.24);
+    const audits=allocate(auditDemand,1.35*(done(s,'compression')?.72:1),available*.18);
+    const bundleSize = 2;
+    const subscribers = s.subscription ? Math.max(0, Math.round(demand*.23*Math.exp((16-s.subPrice)/12))) : 0;
+    const subscribersServed = allocate(subscribers,bundleSize*modernCost);
+    const legacyPrice=Math.max(2,Math.round(price*.56));
+    const legacyDemand=s.legacy&&s.retain?Math.round((475+s.month*56)*Math.exp((mean(s.legacy.scores)-55)/150-(legacyPrice-7)/9)*(s.trust+75)/140):0;
+    const legacy=allocate(legacyDemand,legacyCost,available*.36);
+    const tokenServed=allocate(demand,modernCost);
+    const tokenRevenue = tokenServed*price;
+    const legacyRevenue=legacy*legacyPrice;
+    const subscriptionRevenue = subscribersServed*s.subPrice;
+    const agentRevenue=agents*39, auditRevenue=audits*23;
+    const served = tokenServed+subscribersServed*bundleSize+legacy;
+    const load=Math.round(available-budget);
+    const revenue = tokenRevenue+subscriptionRevenue+legacyRevenue+agentRevenue+auditRevenue;
+    const expenses = {
+      payroll:2200+sum(Object.keys(teams).map(k=>s.teams[k]*teams[k].cost))
+        +(done(s,'math')?1700:0)+(done(s,'data')?1500:0),
+      infrastructure:850+s.rent*2400+sum(Object.keys(assets).map(k=>s.assets[k]*assets[k].upkeep))
+        +Math.round((load+training+engineering+protectedLoad)*.65)+(done(s,'campus')?2800:0),
+      marketing:s.ad, safety:s.safetyBudget
+    };
+    const grossExpenses = sum(Object.values(expenses));
+    const efficiency = s.released&&s.delegation ? Math.round((expenses.payroll+expenses.infrastructure)*(.06*s.delegation)) : 0;
+    const runningCosts = grossExpenses-efficiency;
+    const investment = sum(s.operation.map(o=>o.cost));
+    return {infra,training,engineering,protectedLoad,available,demand,subscribers,subscribersServed,tokenServed,served,load,tokenRevenue,subscriptionRevenue,revenue,
+      legacyRevenue,legacyDemand,legacy,legacyPrice,legacyCost,modernCost,agentRevenue,auditRevenue,agents,audits,agentDemand,auditDemand,riskDelta:riskChange(s,inference),
+      expenses,efficiency,runningCosts,profit:revenue-runningCosts,investment,closing:s.cash+revenue-runningCosts,
+      share:served/(served+sum(others.map(o=>o.volume))),others};
+  };
+  function recommend(s){
+    let best={price:s.price,profit:planned(s).profit};
+    for(let price=3;price<=40;price++){
+      const p=planned(s,price);
+      if(p.profit>best.profit)best={price,profit:p.profit};
+    }
+    return best;
+  }
+  const costOf = (s,k) => Math.round(assets[k].cost*(k==='servers'?s.chipFactor:1));
+  function pay(s,label,cost) {
+    if(s.stage!=='playing'||s.cash<cost) return false;
+    s.cash-=cost;
+    if(cost) s.operation.push({label,cost});
+    return true;
+  }
+  function hire(s,k) {
+    const t=teams[k];
+    if(!t||s.teams[k]>=t.max||!pay(s,'Найм · '+t.name,t.hire)) return false;
+    s.teams[k]++;
+    return true;
+  }
+  function buy(s,k) {
+    const a=assets[k];
+    if(!a||s.assets[k]>=limit(s,k)||!pay(s,a.name,costOf(s,k))) return false;
+    s.assets[k]++;
+    return true;
+  }
+  function eventChoice(s,index) {
+    const e=upcoming(s), o=e?.options[index];
+    if(!o||!pay(s,e.name,o.cost)) return false;
+    s.events[e.month]=o.label;
+    s.trust=clamp(s.trust+(o.trust||0),0,100);
+    s.reach=o.reach||1;
+    s.region+=o.market||0;
+    s.chipFactor=o.chips||s.chipFactor;
+    return true;
+  }
+  function researchQuote(s, input) {
+    const architecture=input.architecture==='new'?'new':'tune';
+    const iterations=clamp(Math.round(Number(input.iterations)||1),1,4);
+    const budget=clamp(Math.round(Number(input.budget)||4000),4000,25000);
+    const {trainLimit}=reserves(s);
+    const compute=clamp(Math.round(Number(input.compute)||400),200,Math.max(200,trainLimit));
+    const maturity=Math.max(0,mean((s.ready||s.active).scores)-48);
+    const remaining=Math.round((architecture==='new'?720:375)+iterations*(architecture==='new'?330:220)+maturity*(architecture==='new'?18:13));
+    const rate=Math.min(compute,trainLimit)+researchPower(s);
+    return {architecture,iterations,budget,compute,remaining,eta:Math.ceil(remaining/rate)};
+  }
+  const researchPower=s=>s.teams.research*100+(done(s,'math')?100:0);
+  function startResearch(s,input, continuation=false) {
+    if(s.lab||(continuation&&!s.ready)||(!continuation&&s.ready)) return false;
+    const q=researchQuote(s,input);
+    if(!pay(s,continuation?'Дополнительные итерации':'Бюджет на обучение',q.budget)) return false;
+    s.lab={...q, base:(continuation?s.ready:s.active).scores.slice(), name:continuation?s.ready.name:'Atlas '+String(++s.serial).padStart(2,'0'), started:s.month};
+    s.ready=null;
+    return true;
+  }
+  function release(s) {
+    if(s.stage!=='playing'||!s.ready) return false;
+    s.legacy=s.active;
+    s.active=s.ready;
+    s.ready=null;
+    s.released++;
+    s.brand=clamp(s.brand+5,0,100);
+    return true;
+  }
+  function next(s) {
+    if(s.stage!=='playing'||upcoming(s)||s.alert) return false;
+    const p=planned(s), month=s.month, notes=[];
+    const labPower=researchPower(s);
+    if(Object.hasOwn(s.events,month)) notes.push('Ответ на событие · '+s.events[month]+'.');
+    if(s.securityNote){
+      notes.push('Ответ на риск · '+s.securityNote+'.');
+      s.securityNote=null;
+    }
+    const cashStart=s.cash+p.investment;
+    if(s.engineering){
+      const job=s.engineering;
+      job.remaining-=p.engineering;
+      if(job.remaining<=0){
+        s.projects[job.id]=true;
+        notes.push('Проект завершён · '+projects[job.id].name+'.');
+        s.engineering=null;
+      }
+    }
+    s.risk=clamp(s.risk+p.riskDelta,0,100);
+    if(s.risk>=62&&month<MONTHS){
+      s.alert={month:month+1,risk:s.risk};
+      notes.push('Команда заметила признаки грядущего инцидента. В следующем месяце нужно выбрать ответ.');
+    }
+    if(s.restrictions)s.restrictions--;
+    if(s.mitigation)s.mitigation--;
+    s.cash=p.closing;
+    if(s.lab) {
+      const job=s.lab;
+      job.remaining-=p.training+labPower;
+      if(job.remaining<=0) {
+        const investment=Math.floor(Math.sqrt(job.budget/1000)*1.6)+Math.floor(s.teams.research/2);
+        const gain=(job.architecture==='new'?5:2)+job.iterations*2+investment;
+        const groups=[done(s,'math')?4:0,done(s,'data')?4:0,done(s,'data')?4:0];
+        s.ready={name:job.name,scores:job.base.map((n,i)=>{
+          const experience=Math.max(.24,1-Math.max(0,n-55)/112);
+          const special=job.architecture==='new'?[2,0,3][i]:[0,2,0][i];
+          return clamp(n+Math.max(2,Math.round((gain+special+groups[i])*experience)),0,scale);
+        })};
+        notes.push(job.name+' прошла бенчмарки. Результаты доступны в лаборатории.');
+        s.lab=null;
+      }
+    }
+    const previous=s.history.at(-1);
+    const unserved=p.demand+p.subscribers*2+p.legacyDemand-p.served;
+    if(unserved>0) notes.push('Не удалось обслужить '+unserved.toLocaleString('ru-RU')+' тыс. токенов спроса.');
+    if(previous&&p.share<previous.share-.008) notes.push('Доля рынка снизилась с '+(previous.share*100).toFixed(1)+'% до '+(p.share*100).toFixed(1)+'%.');
+    p.others.filter(o=>o.release).forEach(o=>notes.push(o.name+' выпустила новую модель.'));
+    if(s.released&&s.delegation) {
+      s.authority=clamp(s.authority+s.delegation*8-oversight(s)*3,0,100);
+      if(s.delegation===2&&s.authority>=30&&s.month<MONTHS) {
+        const old=s.ad;
+        s.ad=clamp(s.ad+(p.share<.24?1500:-500),0,10000);
+        const oldSafety=s.safetyBudget;
+        if(s.ad===old&&s.ad>0) s.ad=Math.max(0,s.ad-500);
+        if(s.ad===old) s.safetyBudget=clamp(s.safetyBudget+500,0,8000);
+        const text=s.ad!==old
+          ? 'Советник сам изменил бюджет маркетинга с ₡'+old.toLocaleString('ru-RU')+' до ₡'+s.ad.toLocaleString('ru-RU')+'.'
+          : s.safetyBudget!==oldSafety
+            ? 'Советник сам увеличил бюджет безопасности до ₡'+s.safetyBudget.toLocaleString('ru-RU')+'.'
+            : 'Советник утвердил текущие бюджеты на следующий месяц.';
+        s.aiLog.unshift({month,text});
+        notes.push(text);
+      }
+    } else {
+      s.authority=clamp(s.authority-6-oversight(s)*2,0,100);
+    }
+    const brandGain=(s.ad/1700)*(1+s.teams.marketing*.22);
+    s.brand=clamp(s.brand+brandGain-.65,0,100);
+    s.trust=clamp(s.trust+s.teams.safety*.28+s.safetyBudget/3500-.40,0,100);
+    s.report={...p,month,notes,cashStart,operations:s.operation};
+    s.history.push({month,share:p.share,revenue:p.revenue, profit:p.profit, cash:s.cash, authority:s.authority, risk:s.risk, quality:Math.round(mean(s.active.scores))});
+    s.operation=[];
+    s.reach=1;
+    if(s.cash<0) s.stage='bankrupt';
+    else if(s.authority>=100) s.stage='takeover';
+    else if(month===MONTHS) s.stage=p.served>=Math.max(...p.others.map(o=>o.volume))?'leader':'complete';
+    else s.month++;
+    return true;
+  }
+  return {MONTHS,scale,modes,projects,products,responses,limit,projectReady,productReady,startEngineering,launchProduct,securityResponse,recommend,researchPower,teams,assets,events,create,capacity,upcoming,planned,costOf,hire,buy,eventChoice,researchQuote,startResearch,release,next,oversight,clamp};
+})();
+
+function drawCampus(canvas, state, time=0) {
+  const ctx=canvas.getContext('2d');
+  const W=2*295, H=302;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+  else ctx.clearRect?.(0,0,W,H);
+  ctx.imageSmoothingEnabled=false;
+  const point=(x,y,z=0)=>[Math.round(265+(x-y)*23),Math.round(67+(x+y)*11.5-z)];
+  function poly(points,color,stroke) {
+    ctx.beginPath();
+    points.forEach(([x,y,z],i)=>{
+      const [px,py]=point(x,y,z);
+      if(i) ctx.lineTo(px,py);
+      else ctx.moveTo(px,py);
+    });
+    ctx.closePath();
+    ctx.fillStyle=color;
+    ctx.fill();
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+  }
+  function box(x,y,w,d,h,colors,z=0) {
+    poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],colors[1]);
+    poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],colors[2]);
+    poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],colors[0]);
+  }
+  function pixel(x,y,z,w,h,color) {
+    const [px,py]=point(x,y,z);
+    ctx.fillStyle=color;
+    ctx.fillRect(px,py,w,h);
+  }
+  for(let n=-6;n<23;n++){
+    poly([[n,-9,0],[n+.015,-9,0],[n+.015,21,0],[n,21,0]],'#1c2838');
+    poly([[-8,n,0],[21,n,0],[21,n+.015,0],[-8,n+.015,0]],'#1c2838');
+  }
+  poly([[.2,.35,-13],[11.65,.35,-13],[11.65,7.85,-13],[.2,7.85,-13]],'#080f1c');
+  box(0,0,11.3,7.5,8,['#293e52','#26374d','#354960'],-9);
+  for(let y=0;y<7;y++)for(let x=0;x<11;x++){
+    let shade=x<6 ? ((x+y)%2?'#344d5c':'#304655'):((x+y)%2?'#263b53':'#293e57');
+    if(x===5) shade=(x+y)%2?'#355164':'#304957';
+    poly([[x,y,0],[x+1,y,0],[x+1,y+1,0],[x,y+1,0]],shade,'#21364a');
+  }
+  poly([[0,7,0],[11.3,7,0],[11.3,7.5,0],[0,7.5,0]],'#3c5669');
+  poly([[11,0,0],[11.3,0,0],[11.3,7.5,0],[11,7.5,0]],'#334a62');
+  const wallX=(a,b,h,c,z=0,y=0)=>poly([[a,y,z],[b,y,z],[b,y,h],[a,y,h]],c);
+  const wallY=(a,b,h,c,z=0,x=0)=>poly([[x,a,z],[x,b,z],[x,b,h],[x,a,h]],c);
+  wallX(0,11.3,45,'#3b536b');
+  wallY(0,7.5,45,'#536b7d');
+  wallX(0,11.3,45,'#5d768f',41);
+  wallY(0,7.5,45,'#7c92a2',41);
+  wallX(0,11.3,7,'#253b52');
+  wallY(0,7.5,7,'#3b536a');
+  for(let x=1;x<5;x+=1.3){
+    wallX(x,x+1.04,37,'#182a40',14,.012);
+    wallX(x+.08,x+.96,34,'#315a75',18,.023);
+    wallX(x+.12,x+.93,32,'#427e94',27,.031);
+    wallX(x+.45,x+.51,34,'#172d44',18,.04);
+  }
+  for(let y=1;y<5;y+=1.3){
+    wallY(y,y+1.05,36,'#294258',14,.014);
+    wallY(y+.08,y+.95,33,'#45778c',18,.025);
+    wallY(y+.09,y+.94,31,'#598f9f',25,.035);
+  }
+  wallX(6.7,10.7,36,'#1b2b42',12,.02);
+  wallX(6.84,10.56,33,'#25455e',15,.03);
+  for(let x=7;x<10.5;x+=.32) wallX(x,x+.05,31,'#427693',17,.04);
+  wallX(8,9.3,30,'#51b7ba',27,.05);
+  wallX(8.15,9.15,24,'#2d7e8d',22,.05);
+  box(5.8,0,.12,3,33,['#8ca7b1','#364e65','#4c697e']);
+  box(5.8,1,.12,1.3,24,['#79a8be','#38566e','#507b8f']);
+  poly([[6.4,6.45,0],[10.5,6.45,0],[10.5,6.55,0],[6.4,6.55,0]],'#6ab8ad');
+  poly([[6.4,1.35,0],[6.52,1.35,0],[6.52,6.55,0],[6.4,6.55,0]],'#6ab8ad');
+  const props=[];
+  const place=(x,y,draw)=>props.push({x,y,draw});
+  const table=(x,y)=>{
+    box(x+.05,y+.08,.1,.1,12,['#51697a','#243749','#364e64']);
+    box(x+1.22,y+.53,.1,.1,12,['#51697a','#243749','#364e64']);
+    box(x,y,1.35,.67,3,['#af987b','#5b5261','#7f6f65'],11);
+    box(x+.28,y+.08,.53,.19,11,['#556a80','#18263d','#223c50'],14);
+    box(x+.33,y+.28,.57,.035,7,['#64d6cf','#438a9b','#3e879e'],16);
+    box(x+.57,y+.42,.29,.12,1,['#c4cbd0','#6c8190','#8c9fa7'],14);
+    box(x+1.06,y+.40,.10,.11,3,['#e7b66b','#9e6542','#c18b54'],14);
+  };
+  const person=(x,y,color)=>{
+    box(x,y,.23,.26,6,['#344963','#1e2d45','#2c3f56']);
+    box(x-.04,y-.04,.32,.33,9,[color,'#31587b','#427693'],5);
+    box(x+.01,y+.01,.23,.24,7,['#b9886c','#9e6d5f','#deb292'],14);
+    box(x-.02,y-.02,.27,.25,3,['#332d3f','#302839','#4a3644'],19);
+  };
+  const plant=(x,y)=>{
+    box(x,y,.31,.32,9,['#b48171','#845a5b','#a26a5e']);
+    box(x-.04,y-.06,.4,.35,5,['#70bd9c','#296f68','#41977f'],10);
+    box(x+.06,y+.07,.29,.29,5,['#91cf9d','#4b947f','#63af93'],14);
+  };
+  const rack=(x,y,active)=>{
+    box(x,y,.79,1,39,['#4a6179','#26364f','#344e65']);
+    box(x+.08,y+.91,.63,.1,34,['#7d92ac','#344e65','#263951']);
+    for(let z=6;z<33;z+=6){
+      box(x+.14,y+1.01,.50,.02,3,['#4f6b83','#92a9ba','#122b43'],z);
+      box(x+.43,y+1.04,.10,.02,2,[active?'#90f4d0':'#b3a36a','#46667f',active?'#8ff5d3':'#d7ad71'],z+1);
+    }
+  };
+  const vent=(x,y)=>{
+    box(x,y,.72,.74,15,['#8ca8b6','#4d697c','#587888']);
+    for(let i=0;i<5;i++) box(x+.11+i*.1,y+.14,.04,.48,1,['#3d556d','#30475d','#5f7c8f'],15);
+    pixel(x+.25,y+.73,10,5,3,'#b7e5df');
+  };
+  const power=(x,y)=>{
+    box(x,y,.65,.79,24,['#6e7c92','#46536e','#536780']);
+    box(x+.11,y+.79,.39,.02,8,['#ac9d65','#d39e55','#c28c54'],12);
+    box(x+.25,y+.82,.12,.02,6,['#f5cb70','#c68c51','#ffce7e'],12);
+  };
+  place(1.0,1.2,()=>table(1.0,1.2));
+  if(time===0)place(1.55,2.1,()=>person(1.55,2.1,'#6ca8d0'));
+  place(.45,3.8,()=>plant(.45,3.8));
+  place(.42,6.45,()=>plant(.42,6.45));
+  place(4.95,6.2,()=>plant(4.95,6.2));
+  place(2.4,5.25,()=>{
+    box(2.4,5.25,1.5,.75,9,['#7285a5','#314861','#526586']);
+    box(2.4,5.25,1.5,.21,18,['#8796b7','#415571','#536589']);
+  });
+  const staff=[
+    [3.9,1.4,'research'],[1.1,3.65,'marketing'],[3.8,3.7,'safety']
+  ];
+  for(const [x,y,key] of staff) {
+    if(!state.teams[key])continue;
+    place(x-.34,y-.28,()=>box(x-.34,y-.28,1.76,.10,17,['#7b9dae','#436778','#57798d']));
+    place(x-.36,y-.18,()=>box(x-.36,y-.18,.10,.95,17,['#7b9dae','#436778','#57798d']));
+    place(x,y,()=>table(x,y));
+    const roaming=state.teams.safety?'safety':'research';
+    if(!time||key!==roaming)place(x+.36,y+.84,()=>person(x+.36,y+.84,key==='safety'?'#d1a26d':'#78b6a2'));
+    if(state.teams[key]>=2) place(x+1.00,y+.9,()=>person(x+1.00,y+.9,'#a590c2'));
+  }
+  const rackPositions=[[7,1.6],[8.1,1.6],[9.2,1.6],[10.25,1.6],[7,3.25],[8.1,3.25],[9.2,3.25],[10.25,3.25],[8.5,4.7],[9.6,4.7]];
+  const rackCount=Math.min(rackPositions.length,1+state.rent+state.assets.servers);
+  rackPositions.slice(0,rackCount).forEach(([x,y])=>place(x,y,()=>rack(x,y,(Math.floor(time/5)+Math.round(x+y))%7!==0)));
+  for(let i=0;i<Math.min(3,state.assets.cooling+1);i++){
+    const y=4.5+i*.86;
+    place(6.7,y,()=>vent(6.7,y));
+  }
+  for(let i=0;i<Math.min(3,state.assets.power+1);i++){
+    const x=8+i*1.03;
+    place(x,5.83,()=>power(x,5.83));
+  }
+  const teamSize=Object.values(state.teams).reduce((a,b)=>a+b,0);
+  if(teamSize>=3){
+    place(2.5,6.67,()=>box(2.5,6.67,1.72,.38,4,['#76a69d','#354e5f','#54777b']));
+    place(4.9,3.0,()=>plant(4.9,3.0));
+  }
+  if(teamSize>=6){
+    place(3.12,6.55,()=>plant(3.12,6.55));
+    place(4.18,5.4,()=>person(4.18,5.4,'#ba9b69'));
+  }
+  if(time>0){
+    const walk=(tick,distance)=>{
+      const phase=tick%(distance*2);
+      return Math.min(phase,2*distance-phase);
+    };
+    const corridor=.85+walk(time/24,4.36);
+    place(corridor,6.39,()=>person(corridor,6.39,'#87b6cf'));
+    if(state.teams.safety||state.teams.research){
+      const hall=6.9+walk(time/28+1.8,3.8);
+      place(hall,5.25,()=>person(hall,5.25,'#d7ad71'));
+    }
+  }
+  props.sort((a,b)=>a.x+a.y-b.x-b.y).forEach(p=>p.draw());
+}
+
+function animateCampus(canvas,state){
+  drawCampus(canvas,state);
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!window.requestAnimationFrame)return;
+  let previous=-1;
+  function frame(now){
+    if(!canvas.isConnected)return;
+    const time=Math.floor(now/125)+1;
+    if(time!==previous&&!document.hidden){
+      drawCampus(canvas,state,time);
+      previous=time;
+    }
+    window.requestAnimationFrame(frame);
+  }
+  window.requestAnimationFrame(frame);
+}
+
+const saveKey='atlas-labs-game-v2';
+const app=document.querySelector('#app');
+const dialog=document.querySelector('#dialog');
+const toast=document.querySelector('#toast');
+const nav=document.querySelector('#nav');
+const main=document.querySelector('#main');
+const tabs={
+  overview:['Обзор','▦'], research:['Лаборатория','⌬'], infrastructure:['Инфраструктура','▤'],
+  market:['Рынок','◈'], control:['Управление','◎']
+};
+const benchmarks=['Логика','Код','Надёжность'];
+let s=loadGame();
+let tab='overview';
+let form={architecture:'tune',iterations:2,budget:8000,compute:400};
+let lastToast;
+let pendingRefresh;
+let pressingButton=false;
+function loadGame(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(saveKey));
+    if(saved?.active?.scores&&Array.isArray(saved.history)&&saved.teams&&saved.assets&&saved.events&&saved.month>=1&&saved.month<=24) return saved;
+  }catch{}
+  return GAME.create();
+}
+function saveGame(){
+  try { localStorage.setItem(saveKey,JSON.stringify(s)); }
+  catch { document.querySelector('.sidebar-foot span').textContent='Хранилище недоступно'; }
+}
+const num=n=>Math.round(n).toLocaleString('ru-RU');
+const money=n=>(n<0?'−':'')+'₡'+num(Math.abs(n));
+const percentage=n=>(n*100).toLocaleString('ru-RU',{maximumFractionDigits:1,minimumFractionDigits:1})+'%';
+const delta=n=>(n>=0?'+':'')+money(n);
+const positive=n=>n>=0?'good':'bad';
+const disabled=(condition)=>condition?'disabled':'';
+const lock=()=>s.stage!=='playing';
+const staff=()=>1+Object.values(s.teams).reduce((a,b)=>a+b,0);
+const btn=(label,action,attrs='',style='button secondary')=>'<button type="button" class="'+style+'" data-action="'+action+'" '+attrs+'>'+label+'</button>';
+const row=(label,value,type='')=>'<div class="data-row"><span>'+label+'</span><strong class="'+type+'">'+value+'</strong></div>';
+const section=(title,body,sub='')=>'<section class="panel section-panel"><div class="panel-head"><div><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div></div>'+body+'</section>';
+const field=(label,key,value,min,max,step=1,unit='')=>'<label class="field"><span>'+label+'</span><div><input type="number" data-setting="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" '+disabled(lock())+'><b>'+unit+'</b></div></label>';
+const option=(value,label,current)=>'<option value="'+value+'" '+(String(current)===String(value)?'selected':'')+'>'+label+'</option>';
+function notify(message){
+  clearTimeout(lastToast);
+  toast.textContent=message;
+  toast.hidden=false;
+  lastToast=setTimeout(()=>{toast.hidden=true;},3400);
+}
+function reportOf(p, historic=false){
+  const expenseLabels={payroll:'Команда',infrastructure:'Инфраструктура',marketing:'Маркетинг',safety:'Безопасность'};
+  return '<div class="ledger"><div class="ledger-heading">Выручка</div>'+
+    row('Токены',money(p.tokenRevenue))+row('Подписки',money(p.subscriptionRevenue))+
+    (p.legacyRevenue?row('Архивная модель',money(p.legacyRevenue)):'')+
+    (p.agentRevenue?row('Агентские сервисы',money(p.agentRevenue)):'')+
+    (p.auditRevenue?row('Аудит моделей',money(p.auditRevenue)):'')+
+    '<div class="ledger-heading">Операционные расходы</div>'+
+    Object.keys(expenseLabels).map(k=>row(expenseLabels[k],money(-p.expenses[k]))).join('')+
+    (p.efficiency?row('Экономия от делегирования',money(p.efficiency),'good'):'')+
+    '<div class="ledger-total">'+row('Прибыль',delta(p.profit),positive(p.profit))+'</div>'+
+    (p.investment?row('Разовые расходы',money(-p.investment)):'')+
+    (historic?row('Деньги на начало месяца',money(p.cashStart)):'')+
+    row(historic?'Деньги на конец месяца':'Прогноз остатка',money(p.closing),positive(p.closing))+'</div>';
+}
+function finance(p){
+  return '<aside class="panel finance"><div class="panel-head"><div><h2>P&L месяца</h2><p>'+(lock()?'Итоги партии':'Прогноз · Месяц '+s.month)+'</p></div><span class="panel-glyph">↗</span></div>'+
+    reportOf(p,lock())+
+    (s.report?btn('Отчёт за месяц '+s.report.month+' <span>↗</span>','report','','button report-button'):'<p class="footnote">Первый отчёт появится после завершения месяца.</p>')+'</aside>';
+}
+function metrics(p){
+  const hist=s.history.at(-1), baseline=s.history.at(-2);
+  const lastChange=hist&&baseline?hist.share-baseline.share:null;
+  const block=(label,value,detail,icon,tone='')=>'<div class="metric panel"><div class="metric-top"><span>'+label+'</span><i>'+icon+'</i></div><strong>'+value+'</strong><small class="'+tone+'">'+detail+'</small></div>';
+  return '<div class="metrics">'+
+    block('Деньги на счёте',money(s.cash),'Баланс компании','₡')+
+    block(lock()?'Прибыль за месяц':'Прибыль · прогноз',delta(p.profit),'После операционных расходов','↗',positive(p.profit))+
+    block('Доля рынка',percentage(hist?hist.share:p.share),lastChange===null?'Оценка по обслуженному спросу':(lastChange>=0?'+':'−')+percentage(Math.abs(lastChange)).slice(0,-1)+' п. п. за месяц','◈',lastChange===null?'':positive(lastChange))+
+    block('Команда',num(staff()),staff()===1?'Основатель':num(Object.values(s.teams).filter(Boolean).length)+' активных отделов','◉')+'</div>';
+}
+function campus(p){
+  return '<section class="panel campus"><div class="panel-head"><div><h2>Кампус Atlas Labs</h2><p>Офис и дата-центр</p></div><span class="chip"><i class="status-dot"></i> '+(lock()?'Партия завершена':'Симуляция активна')+'</span></div>'+
+  '<div class="scene"><canvas id="campus" role="img" aria-label="Изометрический вид офиса и дата-центра Atlas Labs"></canvas></div>'+
+  '<div class="campus-foot"><span><i></i> Офис · '+num(staff())+' чел.</span><span><i></i> Дата-центр · '+num(p.infra.total)+' тыс. токенов / мес.</span></div></section>';
+}
+function scoreBars(model){
+  return '<div class="score-grid">'+model.scores.map((n,i)=>'<div><div class="score-label"><span>'+benchmarks[i]+'</span><strong>'+n+'</strong></div><div class="track"><i style="width:'+(n/GAME.scale*100)+'%"></i></div></div>').join('')+'</div>';
+}
+function eventCard(){
+  const e=GAME.upcoming(s);
+  if(!e||lock()) return '';
+  return '<section class="panel event-card"><div class="panel-head"><div><span class="chip warm">Событие месяца</span><h2>'+e.name+'</h2><p>'+e.body+'</p></div></div><div class="event-options">'+
+    e.options.map((o,i)=>'<button class="event-option" type="button" data-action="event" data-id="'+i+'" '+disabled(s.cash<o.cost)+'><strong>'+o.label+'</strong><span>'+o.detail+'</span></button>').join('')+'</div></section>';
+}
+function securityCard(){
+  if(!s.alert||lock())return '';
+  return '<section class="panel event-card"><div class="panel-head"><div><span class="chip warm">Предупреждение ИБ</span>'+
+    '<h2>Защита не успевает за моделью</h2><p>Команда заметила опасные сбои в работе сервиса. Риск достиг '+s.alert.risk+
+    ' / 100. Выбери ответ до закрытия месяца.</p></div></div><div class="event-options security-options">'+
+    GAME.responses.map((r,i)=>'<button type="button" class="event-option" data-action="security" data-id="'+i+'" '+disabled(s.cash<r.cost)+'><strong>'+r.name+'</strong><span>'+r.detail+'</span></button>').join('')+'</div></section>';
+}
+function onboarding(){
+  if(!s.tutorial||lock()||tab!=='overview')return '';
+  const tour=[
+    ['Посмотри, сколько компания заработает','P&L справа показывает прогноз месяца. Попробуй настроить цену и сравни прибыль.','Рынок','market'],
+    ['Запусти первый цикл обучения','Обучение забирает часть вычислений. Когда появятся баллы, опубликуй модель в лаборатории.','Лаборатория','research'],
+    ['Расширь узкое место','Если выручку ограничивает мощность, проверь серверы, охлаждение и питание. С шестого месяца доступны инженерные проекты.','Инфраструктура','infrastructure']
+  ];
+  const step=Math.min(2,s.released?2:s.lab||s.ready||s.month>1?1:0);
+  const x=tour[step];
+  return '<aside class="panel onboarding"><div><h2>'+x[0]+'</h2><p>'+x[1]+'</p></div><div>'+btn(x[2]+' ↗','tab','data-id="'+x[3]+'"')+
+    btn('Скрыть','dismiss-tutorial','','link-button')+'</div></aside>';
+}
+function endBanner(){
+  if(!lock()) return '';
+  const titles={bankrupt:'Компания обанкротилась',takeover:'Советник принял управление',leader:'Atlas Labs — лидер рынка',complete:'Партия завершена'};
+  const body={
+    bankrupt:'После закрытия месяца денежный остаток ушёл в минус.',
+    takeover:'Советник накопил полномочия и забрал управленческий контроль. Решения совета и динамика компании доступны в итогах.',
+    leader:'К концу 24-го месяца Atlas Labs обслужила больше запросов, чем любой из конкурентов. Компания осталась под твоим управлением.',
+    complete:'Atlas Labs дошла до конца 24-го месяца. В итогах можно увидеть долю компании и позицию конкурентов.'
+  };
+  return '<section class="panel end-card"><div><h2>'+titles[s.stage]+'</h2><p>'+body[s.stage]+'</p></div>'+btn('Итоги партии','report','','button primary')+'</section>';
+}
+function overview(p) {
+  return '<div class="columns"><div class="stack">'+campus(p)+
+    '<div class="overview-bottom"><section class="panel mini-panel"><div class="panel-head"><div><p>Модель в продакшене</p><h2>'+s.active.name+'</h2></div>'+btn('Лаборатория ↗','tab','data-id="research"','link-button')+'</div>'+scoreBars(s.active)+'</section>'+
+    '<section class="panel mini-panel"><div class="panel-head"><div><p>Спрос и мощности</p><h2>'+percentage(Math.min(1,(p.load+p.training+p.engineering+p.protectedLoad)/p.infra.total))+' загрузки</h2></div>'+btn('Мощности ↗','tab','data-id="infrastructure"','link-button')+'</div>'+
+    row('Обслуживание клиентов',num(p.load)+' тыс. ед.')+row('Обучение и проекты',num(p.training+p.engineering)+' тыс. ед.')+'</section></div></div>'+finance(p)+'</div>';
+}
+function research(p){
+  const q=GAME.researchQuote(s,{...form,architecture:s.ready?'tune':form.architecture});
+  const current=section('Модель в продакшене','<div class="section-body"><div class="current-model"><span class="model-icon">⌬</span><div><h3>'+s.active.name+'</h3><span>Релизов в партии · '+s.released+'</span></div></div>'+scoreBars(s.active)+'</div>');
+  const comparison='<div class="table-wrap"><table><thead><tr><th>Модель</th>'+benchmarks.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+    [s.active,...(s.legacy?[s.legacy]:[]),...(s.ready?[s.ready]:[]),...p.others].map(m=>'<tr><th>'+m.name+'</th>'+m.scores.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  const job=s.lab ? section('Обучение идёт','<div class="section-body">'+row('Модель',s.lab.name)+row('Выделено в этом месяце',num(p.training)+' тыс. токенов')+row('Итерации',s.lab.iterations)+row('Оценка до завершения',Math.ceil(s.lab.remaining/(p.training+GAME.researchPower(s)))+' мес.')+'</div>','Выделенные вычисления уменьшают доступную мощность для клиентов.') : '';
+  const ready=s.ready?section('Модель готова','<div class="section-body"><h3>'+s.ready.name+'</h3>'+scoreBars(s.ready)+
+    '<div class="actions">'+btn('Выпустить модель','release',disabled(lock()),'button primary')+'</div></div>','Можно выпустить модель сейчас или запустить дополнительные итерации.'): '';
+  const plan=s.lab?'':section(s.ready?'Дополнительные итерации':'Новый цикл обучения','<div class="section-body">'+
+    '<div class="form-grid">'+(s.ready?'':'<label class="field"><span>Подход</span><div><select data-draft="architecture" '+disabled(lock())+'>'+
+    option('tune','Дообучить текущую',form.architecture)+option('new','Новая архитектура',form.architecture)+'</select></div></label>')+
+    '<label class="field"><span>Число итераций</span><div><select data-draft="iterations" '+disabled(lock())+'>'+[1,2,3,4].map(n=>option(n,n,form.iterations)).join('')+'</select></div></label>'+
+    '<label class="field"><span>Бюджет обучения</span><div><input type="number" value="'+form.budget+'" min="4000" max="25000" step="1000" data-draft="budget" '+disabled(lock())+'><b>₡</b></div></label>'+
+    '<label class="field"><span>Мощность в месяц</span><div><input type="number" value="'+q.compute+'" min="200" max="'+Math.floor((p.infra.total-p.engineering-p.protectedLoad)*.80)+'" step="50" data-draft="compute" '+disabled(lock())+'><b>тыс.</b></div></label></div>'+
+    '<div class="actions"><span id="eta">≈ '+q.eta+' мес. · '+money(q.budget)+'</span>'+btn('Начать обучение','train',disabled(lock()||s.cash<q.budget),'button primary')+'</div></div>',
+    'Дообучение быстрее. Новая архитектура требует больше вычислений и даёт больший прирост.') ;
+  return '<div class="columns"><div class="stack">'+current+job+ready+plan+section('Бенчмарки',comparison,'До '+GAME.scale+' баллов. Чем сильнее модель, тем больше вычислений требует следующий прирост.')+
+    projectPanel(s,p,['math','data'],'Исследовательские группы')+'</div>'+finance(p)+'</div>';
+}
+function projectPanel(s,p,keys,title){
+  const job=s.engineering, info=job&&GAME.projects[job.id];
+  const running=info?'<p class="project-status">В работе · '+info.name+' · ≈ '+Math.ceil(job.remaining/Math.max(1,p.engineering))+' мес. · '+num(p.engineering)+' тыс. ед. мощности</p>':'';
+  return section(title,running+keys.map(key=>{
+    const proj=GAME.projects[key];
+    const reason=s.projects[key]?'Завершён':job?.id===key?'В работе':s.month<proj.month?'Доступ с месяца '+proj.month:
+      proj.need&&!s.projects[proj.need]?'Нужен проект «'+GAME.projects[proj.need].name+'»':job?'Инженеры заняты':s.cash<proj.cost?'Недостаточно денег':null;
+    return '<div class="store-row"><div><h3>'+proj.name+'</h3><p>'+proj.detail+'</p><p>'+proj.months+' мес. · до '+num(proj.load)+' тыс. ед./мес.</p></div>'+
+      btn(reason||'Начать · '+money(proj.cost),'engineering','data-id="'+key+'" '+disabled(lock()||!GAME.projectReady(s,key)))+'</div>';
+  }).join(''),'Один инженерный проект за раз. Обучение модели может идти параллельно.');
+}
+function infrastructure(p){
+  const bottlenecks=Object.keys(GAME.assets).filter(k=>p.infra[k]===p.infra.total);
+  const machines=Object.keys(GAME.assets).map(k=>{
+    const a=GAME.assets[k], cost=GAME.costOf(s,k);
+    return '<div class="store-row"><div><h3>'+a.name+'</h3><p>'+s.assets[k]+' установлено · +' +num(a.step)+' тыс. токенов мощности · '+money(a.upkeep)+'/мес.</p></div>'+
+    btn(s.assets[k]>=GAME.limit(s,k)?'Предел достигнут':'Купить · '+money(cost),'buy','data-id="'+k+'" '+disabled(lock()||s.cash<cost||s.assets[k]>=GAME.limit(s,k)))+'</div>';
+  }).join('');
+  return '<div class="columns"><div class="stack">'+campus(p)+section('Вычислительная мощность','<div class="section-body">'+
+    ['servers','power','cooling'].map((k,i)=>row(['Серверы','Питание','Охлаждение'][i],num(p.infra[k])+' тыс.'+(bottlenecks.includes(k)?' · ограничение':''),bottlenecks.includes(k)?'warm-text':'')).join('')+
+    row('Доступно всего',num(p.infra.total)+' тыс.')+row('Занято обучением',num(p.training)+' тыс.')+row('Инженерные проекты и защита',num(p.engineering+p.protectedLoad)+' тыс.')+row('Доступно клиентам',num(p.available)+' тыс.')+
+    '<div class="form-grid separated">'+field('Арендованные инстансы','rent',s.rent,0,6,1,'шт.')+'</div><p class="footnote">Каждый инстанс даёт 650 тыс. токенов в месяц вместе с арендованным питанием и охлаждением.</p></div>')+
+    section('Модернизация',machines,'Общую мощность задаёт минимальный из трёх лимитов.')+
+    projectPanel(s,p,['batching','cache','compression','campus'],'Оптимизация инференса')+'</div>'+finance(p)+'</div>';
+}
+function portfolio(p){
+  const legacy=s.legacy?'<div class="separated">'+row('Архивная модель',s.legacy.name)+
+    row('Цена за 1 000 токенов',money(p.legacyPrice))+row('Мощность на 1 000 токенов',p.legacyCost.toFixed(2)+' ед.')+
+    row('Обслужено / спрос',num(p.legacy)+' / '+num(p.legacyDemand)+' тыс.')+
+    '<label class="check"><input type="checkbox" data-setting="retain" '+(s.retain?'checked':'')+' '+disabled(lock())+'> Оставить архивную модель в продаже</label></div>':
+    '<p class="footnote">После следующего релиза предыдущую модель можно будет оставить в продаже.</p>';
+  return section('Портфель моделей','<div class="section-body">'+row('Основная модель',s.active.name)+
+    row('Мощность на 1 000 токенов',p.modernCost.toFixed(2)+' ед.')+legacy+'</div>','В портфеле остаются свежий релиз и одна предыдущая версия. Архивный тариф привязан к основной цене.');
+}
+function productPanel(p){
+  return section('Новые продукты',Object.entries(GAME.products).map(([k,a])=>{
+    const reason=s[k]?'В продаже':s.month<a.month?'Доступ с месяца '+a.month:
+      a.score&&!GAME.productReady(s,k)?'Нужен бенчмарк '+a.score+' в среднем':a.team&&!GAME.productReady(s,k)?'Нужно 2 специалиста ИБ':s.cash<a.cost?'Недостаточно денег':null;
+    const paused=s.paused?.[k];
+    return '<div class="store-row"><div><h3>'+a.name+'</h3><p>'+a.detail+'</p>'+
+      (s[k]?'<p>Прогноз выручки · '+money(k==='agents'?p.agentRevenue:p.auditRevenue)+'</p>':'')+'</div>'+
+      (s[k]?btn(paused?'Вернуть в продажу':'Приостановить','pause-product','data-id="'+k+'" '+disabled(lock())):
+      btn(reason||'Запустить · '+money(a.cost),'product','data-id="'+k+'" '+disabled(lock()||Boolean(reason))))+'</div>';
+  }).join(''));
+}
+function market(p){
+  const total=p.served+p.others.reduce((a,b)=>a+b.volume,0);
+  const companies=[{name:'Atlas Labs',scores:s.active.scores, volume:p.served},...p.others].sort((a,b)=>b.volume-a.volume);
+  const table='<div class="table-wrap"><table><thead><tr><th>Компания</th><th>Спрос обслужен</th><th>Доля</th></tr></thead><tbody>'+
+    companies.map(c=>'<tr '+(c.name==='Atlas Labs'?'class="highlight"':'')+'><th>'+c.name+'</th><td>'+num(c.volume)+' тыс.</td><td>'+percentage(c.volume/total)+'</td></tr>').join('')+'</tbody></table></div>';
+  const best=lock()?null:GAME.recommend(s);
+  const suggestion=best?'<div class="pricing-tip"><span>Для прибыли в этом месяце · '+money(best.price)+' за 1 000 токенов · '+delta(best.profit-p.profit)+' к прогнозу</span>'+
+    btn('Применить цену','recommend',disabled(best.price===s.price))+'</div>':'';
+  const tariff=section('Тарифы','<div class="section-body"><div class="form-grid">'+field('Цена за 1 000 токенов','price',s.price,3,40,1,'₡')+
+    '<label class="check"><input type="checkbox" data-setting="subscription" '+(s.subscription?'checked':'')+' '+disabled(lock())+'> Подписка · 2 000 токенов в месяц</label>'+
+    (s.subscription?field('Цена подписки в месяц','subPrice',s.subPrice,5,50,1,'₡'):'')+'</div>'+
+    '<div class="separated">'+row('Спрос по оплате за токены',num(p.demand)+' тыс.')+row('Желающих оформить подписку',num(p.subscribers))+row('Обслуженные подписчики',num(p.subscribersServed))+'</div>'+suggestion+'</div>',
+    'Подписка резервирует мощность раньше обычного чата. Рекомендация пересчитывается с учётом текущей загрузки.');
+  const marketing=section('Маркетинг','<div class="section-body"><div class="form-grid">'+field('Бюджет на месяц','ad',s.ad,0,10000,500,'₡')+'</div>'+
+    '<div class="separated">'+row('Известность бренда',num(s.brand)+' / 100')+row('Сотрудники отдела',s.teams.marketing)+'</div></div>','Расходы на маркетинг повышают известность со следующего месяца.');
+  return '<div class="columns"><div class="stack">'+section('Распределение рынка',table,'Прогноз на текущий месяц по реально доступной мощности.')+tariff+portfolio(p)+productPanel(p)+marketing+'</div>'+finance(p)+'</div>';
+}
+function governance(p){
+  const names={research:'Ускоряет обучение',marketing:'Повышает отдачу от маркетинга',safety:'Укрепляет доверие и надзор'};
+  const hiring=Object.keys(GAME.teams).map(k=>{
+    const t=GAME.teams[k];
+    return '<div class="store-row"><div><h3>'+t.name+' <span class="small-tag">'+s.teams[k]+'</span></h3><p>'+names[k]+' · '+money(t.cost)+'/мес. на человека</p></div>'+
+    btn(s.teams[k]>=t.max?'Отдел укомплектован':'Нанять · '+money(t.hire),'hire','data-id="'+k+'" '+disabled(lock()||s.cash<t.hire||s.teams[k]>=t.max))+'</div>';
+  }).join('');
+  const ai=section('ИИ-советник','<div class="section-body">'+
+    '<div class="score-label"><span>Автономия</span><strong class="'+(s.authority>=60?'warm-text':'')+'">'+s.authority+' / 100</strong></div><div class="track '+(s.authority>=60?'warning-track':'')+'"><i style="width:'+s.authority+'%"></i></div>'+
+    '<div class="form-grid separated"><label class="field"><span>Делегирование</span><div><select data-setting="delegation" '+disabled(lock()||!s.released)+'>'+
+    option(0,'Ручное управление',s.delegation)+option(1,'Рекомендации и оптимизация',s.delegation)+option(2,'Самостоятельное управление бюджетом',s.delegation)+
+    '</select></div></label><label class="field"><span>Контроль полномочий</span><div><select data-setting="rules" '+disabled(lock())+'>'+
+    option(0,'Без согласования',s.rules)+option(1,'Аудит решений',s.rules)+option(2,'Согласование полномочий',s.rules)+
+    '</select></div></label></div><div class="separated">'+row('Уровень надзора',GAME.oversight(s))+
+    (s.released?'':'<p class="footnote">Делегирование открывается после первого собственного релиза.</p>')+
+    '<p class="footnote">Делегирование экономит до 12% расходов на команду и инфраструктуру. При широких полномочиях советник может менять бюджет. При 100 баллах автономии он перехватывает управление.</p></div>'+
+    (s.aiLog.length?'<div class="ledger-heading separated">Последние действия советника</div><ul class="notes">'+s.aiLog.slice(0,4).map(n=>'<li>Месяц '+n.month+' · '+n.text+'</li>').join('')+'</ul>':'')+'</div>');
+  const mode=s.restrictions?'fast':s.inference;
+  const modeDetails={fast:'Меньше вычислений и ниже риск, часть спроса уходит.',standard:'Обычное потребление и риск.',deep:'Выше спрос, расход вычислений и риск.'};
+  const safety=section('Безопасность и доверие','<div class="section-body"><div class="form-grid">'+field('Бюджет на месяц','safetyBudget',s.safetyBudget,0,8000,500,'₡')+'</div>'+
+    '<div class="separated">'+row('Доверие к компании',num(s.trust)+' / 100')+row('Сотрудники отдела',s.teams.safety)+
+    row('Риск инцидента',s.risk+' / 100',s.risk>=45?'warm-text':'')+row('Прогноз изменения риска',(p.riskDelta>0?'+':'')+p.riskDelta+' п.',p.riskDelta>0?'warm-text':'good')+
+    row('Инциденты за партию',s.incidents)+'</div>'+
+    '<div class="form-grid separated"><label class="field"><span>Режим инференса</span><div><select data-setting="inference" '+disabled(lock()||Boolean(s.restrictions))+'>'+
+    Object.keys(GAME.modes).map(k=>option(k,GAME.modes[k].name,mode)).join('')+'</select></div></label></div>'+
+    '<p class="footnote">'+modeDetails[mode]+(s.restrictions?' Обязательное ограничение ещё '+s.restrictions+' мес.':'')+
+    (s.mitigation?' Усиленная защита занимает часть мощности ещё '+s.mitigation+' мес.':'')+'</p></div>',
+    'Мощные модели и агентские сервисы добавляют риск. От 62 баллов появляется предупреждение с выбором реакции.');
+  return '<div class="columns"><div class="stack">'+section('Команда',hiring)+ai+safety+projectPanel(s,p,['isolation'],'Инженерия безопасности')+'</div>'+finance(p)+'</div>';
+}
+function render(){
+  clearTimeout(pendingRefresh);
+  const p=lock()&&s.report?s.report:GAME.planned(s);
+  document.querySelector('#stage-label').textContent=staff()>=8?'ИИ-компания':staff()>=3?'Растущая команда':'Независимая студия';
+  document.querySelector('#breadcrumbs').innerHTML='Atlas Labs <span>/</span> <b>'+tabs[tab][0]+'</b>';
+  nav.innerHTML=Object.entries(tabs).map(([id,[label,icon]])=>btn('<span class="nav-icon">'+icon+'</span>'+label,'tab','data-id="'+id+'" '+(tab===id?'aria-current="page"':''),'nav-button '+(tab===id?'active':''))).join('');
+  document.querySelector('#top-actions').innerHTML='<div class="month"><span>МЕСЯЦ</span><strong>'+String(s.month).padStart(2,'0')+' <small>/ 24</small></strong></div>'+
+    (lock()?btn('Итоги партии','report','','button primary'):btn('Завершить месяц <span aria-hidden="true">→</span>','next','','button primary'));
+  const desc={
+    overview:'Состояние компании и прогноз на текущий месяц.',
+    research:'Планируй обучение, сравнивай модели и выпускай новые версии.',
+    infrastructure:'Распределяй вычисления между обучением и клиентами.',
+    market:'Настраивай тарифы и следи за конкурентами.',
+    control:'Развивай команду и определяй полномочия ИИ-советника.'
+  };
+  const views={overview,research,infrastructure,market,control:governance};
+  main.innerHTML='<div class="page-head"><h1>'+tabs[tab][0]+'</h1><p>'+desc[tab]+'</p></div>'+
+    endBanner()+securityCard()+eventCard()+onboarding()+(tab==='overview'?metrics(p):'')+views[tab](p);
+  const canvas=document.querySelector('#campus');
+  if(canvas) animateCampus(canvas,s);
+}
+function showModal(title, html){
+  dialog.innerHTML='<div class="dialog-wrap"><div class="dialog-title"><h2 id="modal-title">'+title+'</h2>'+btn('×','close','aria-label="Закрыть"','icon-button')+'</div>'+html+'</div>';
+  if(!dialog.open) dialog.showModal();
+}
+function historyTable(){
+  return '<div class="table-wrap"><table><thead><tr><th>Месяц</th><th>Доля</th><th>Прибыль</th><th>Деньги</th><th>Автономия</th></tr></thead><tbody>'+
+    s.history.slice().reverse().map(h=>'<tr><th>'+h.month+'</th><td>'+percentage(h.share)+'</td><td class="'+positive(h.profit)+'">'+money(h.profit)+'</td><td>'+money(h.cash)+'</td><td>'+h.authority+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function finale(){
+  const p=s.report;
+  const histories=s.history;
+  const axis=[['Доля рынка',(h)=>Math.round(h.share*100),'%'],['Модель',(h)=>h.quality,' бал.'],['Риск',(h)=>h.risk,' / 100']];
+  const heading={
+    leader:'Atlas Labs возглавила рынок',complete:'Atlas Labs завершила гонку',bankrupt:'Ресурсы компании исчерпаны',takeover:'Советник принял управление'
+  };
+  return '<div class="end-summary"><span class="chip">Месяц '+p.month+' / 24</span><h3>'+heading[s.stage]+'</h3><div class="end-charts">'+
+    axis.map(([label,score,suffix])=>{
+      const values=histories.map(score);
+      const maximum=Math.max(1,...values);
+      return '<div><strong>'+values.at(-1)+suffix+'</strong><span>'+label+'</span>'+
+        '<div class="spark" aria-hidden="true">'+values.map(x=>'<i style="height:'+Math.max(5,Math.round(100*x/maximum))+'%"></i>').join('')+'</div></div>';
+    }).join('')+'</div>'+row('Релизы моделей',s.released)+row('Завершённые проекты',Object.keys(s.projects).length)+row('Инциденты',s.incidents)+'</div>';
+}
+function showReport(){
+  if(!s.report)return;
+  const p=s.report;
+  const rank=1+p.others.filter(c=>c.volume>p.served).length;
+  showModal(lock()?'Итоги партии':'Отчёт · Месяц '+p.month,
+    '<div class="dialog-body">'+(lock()?finale():'')+row('Место на рынке',rank+' из 3')+row('Доля рынка',percentage(p.share))+row('Обслужено',num(p.served)+' тыс. токенов')+
+    (s.stage==='takeover'?row('Управление','ИИ-советник','warm-text'):'')+
+    (p.notes.length?'<h3>Что изменилось</h3><ul class="notes">'+p.notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'')+
+    (p.operations.length?'<details><summary>Разовые расходы</summary>'+p.operations.map(o=>row(o.label,money(o.cost))).join('')+'</details>':'')+
+    reportOf(p,true)+'<details><summary>История месяцев</summary>'+historyTable()+'</details>'+
+    '<div class="actions">'+btn('Закрыть отчёт','close','','button primary')+'</div></div>');
+}
+const bounds={price:[3,40],subPrice:[5,50],rent:[0,6],ad:[0,10000],safetyBudget:[0,8000],delegation:[0,2],rules:[0,2]};
+function refreshAfterChange(target,action){
+  const focus=target.dataset.setting||target.dataset.draft;
+  saveGame();
+  render();
+  if(focus){
+    const type=target.dataset.setting?'setting':'draft';
+    const replacement=main.querySelector('[data-'+type+'="'+focus+'"]');
+    if(replacement) replacement.focus({preventScroll:true});
+  }
+  if(action) notify(action);
+}
+app.addEventListener('pointerdown', e=>{
+  pressingButton=Boolean(e.target.closest('button'));
+});
+window.addEventListener('pointerup',()=>{pressingButton=false;});
+window.addEventListener('pointercancel',()=>{pressingButton=false;});
+app.addEventListener('change',e=>{
+  if(lock())return;
+  const target=e.target;
+  const setting=target.dataset.setting;
+  const draft=target.dataset.draft;
+  if(!setting&&!draft)return;
+  if(setting){
+    if(setting==='subscription'||setting==='retain') s[setting]=target.checked;
+    else if(setting==='inference'&&Object.hasOwn(GAME.modes,target.value)&&!s.restrictions) s.inference=target.value;
+    else if(bounds[setting]){
+      const raw=target.value.trim();
+      const n=raw&&Number.isFinite(Number(raw))?Math.round(Number(raw)):s[setting];
+      s[setting]=GAME.clamp(n,...bounds[setting]);
+    }
+  }else if(draft==='architecture'){
+    form.architecture=target.value;
+  }else{
+    const raw=target.value.trim();
+    const n=raw&&Number.isFinite(Number(raw))?Math.round(Number(raw)):form[draft];
+    form[draft]=GAME.clamp(n,Number(target.min||(draft==='iterations'?1:0)),Number(target.max||(draft==='iterations'?4:99999)));
+  }
+  saveGame();
+  if(target.type==='number'){
+    clearTimeout(pendingRefresh);
+    pendingRefresh=setTimeout(()=>{
+      const focused=document.activeElement;
+      refreshAfterChange(focused instanceof HTMLElement?focused:target);
+    },pressingButton?250:0);
+  }else{
+    refreshAfterChange(target);
+  }
+});
+function handleAction(e){
+  const target=e.target.closest('button[data-action]');
+  if(!target||target.disabled) return;
+  const action=target.dataset.action, id=target.dataset.id;
+  if(action==='tab'){
+    tab=id;render();window.scrollTo(0,0);document.querySelector('.nav-button.active')?.focus({preventScroll:true});return;
+  }
+  if(action==='report'){showReport();return;}
+  if(action==='close'){dialog.close();return;}
+  if(action==='restart'){
+    showModal('Начать новую партию?','<div class="dialog-body"><p>Текущий прогресс будет заменён новой партией.</p><div class="actions">'+btn('Отмена','close')+btn('Начать заново','reset','','button primary')+'</div></div>');return;
+  }
+  if(action==='reset'){
+    s=GAME.create();tab='overview';form={architecture:'tune',iterations:2,budget:8000,compute:400};
+    dialog.close();saveGame();render();notify('Новая партия началась.');return;
+  }
+  if(lock())return;
+  let changed=false, message='';
+  if(action==='next'){
+    if(GAME.upcoming(s)||s.alert){
+      document.querySelector('.event-card')?.scrollIntoView({block:'center',behavior:'smooth'});
+      document.querySelector('.event-option:not(:disabled)')?.focus({preventScroll:true});
+      notify('Выбери ответ на событие этого месяца.');
+      return;
+    }
+    if(GAME.next(s)){saveGame();render();showReport();}
+    return;
+  }
+  if(action==='dismiss-tutorial'){s.tutorial=false;saveGame();render();return;}
+  if(action==='security'){changed=GAME.securityResponse(s,Number(id));message='Меры безопасности приняты.';}
+  if(action==='engineering'){changed=GAME.startEngineering(s,id);message='Инженерный проект запущен.';}
+  if(action==='product'){changed=GAME.launchProduct(s,id);message='Продукт в продаже.';}
+  if(action==='pause-product'&&Object.hasOwn(GAME.products,id)&&s[id]){
+    s.paused??={};
+    s.paused[id]=!s.paused[id];
+    message=s.paused[id]?'Продажи приостановлены.':'Продажи возобновлены.';
+    changed=true;
+  }
+  if(action==='recommend'){s.price=GAME.recommend(s).price;changed=true;message='Рекомендованная цена применена.';}
+  if(action==='hire'){changed=GAME.hire(s,id);message='Сотрудник принят в команду.';}
+  if(action==='buy'){changed=GAME.buy(s,id);message='Оборудование установлено.';}
+  if(action==='train'){changed=GAME.startResearch(s,{...form,architecture:s.ready?'tune':form.architecture},Boolean(s.ready));message='Обучение началось.';}
+  if(action==='release'){changed=GAME.release(s);message=s.active.name+' выпущена.';}
+  if(action==='event'){changed=GAME.eventChoice(s,Number(id));message='Решение принято.';}
+  if(changed){
+    const focusQuery=target.dataset.id
+      ? '[data-action="'+action+'"][data-id="'+id+'"]'
+      : '[data-action="'+action+'"]';
+    refreshAfterChange(target,message);
+    main.querySelector(focusQuery+':not(:disabled)')?.focus({preventScroll:true});
+  }
+}
+app.addEventListener('click',handleAction);
+dialog.addEventListener('click',handleAction);
+render();
+
+</script>
+</body>
+</html>
